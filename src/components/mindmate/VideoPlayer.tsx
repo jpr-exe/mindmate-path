@@ -205,7 +205,7 @@ export function VideoPlayer({ source, onEnded }: { source: VideoSource; onEnded?
           </button>
           {source.youtubeId && (
             <button
-              onClick={() => setUseYouTube(true)}
+              onClick={() => window.open(`https://www.youtube.com/watch?v=${source.youtubeId}`, "_blank", "noopener,noreferrer")}
               aria-label="Watch on YouTube"
               title="Watch on YouTube"
               className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-destructive/90 backdrop-blur transition hover:bg-destructive active:scale-95"
