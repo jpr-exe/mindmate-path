@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { Logo } from "./Logo";
+import { Mindy } from "./Mindy";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
@@ -33,31 +34,37 @@ export function Sidebar() {
           const active = pathname === it.to;
           const Icon = it.icon;
           return (
-            <Link
-              key={it.to}
-              to={it.to}
-              onClick={() => setOpen(false)}
-              className={cn(
-                "group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all",
-                active
-                  ? "text-primary-foreground shadow-[var(--shadow-glow)]"
-                  : "text-muted-foreground hover:bg-sidebar-accent hover:text-foreground",
-              )}
-              style={active ? { background: "var(--gradient-card)" } : undefined}
-            >
-              <Icon className="h-4 w-4 shrink-0" />
-              <span className="truncate">{it.label}</span>
-              {active && (
-                <motion.span layoutId="active-dot" className="ml-auto h-1.5 w-1.5 rounded-full bg-white" />
-              )}
-            </Link>
+            <motion.div key={it.to} whileHover={{ x: 3 }} whileTap={{ scale: 0.97 }}>
+              <Link
+                to={it.to}
+                onClick={() => setOpen(false)}
+                className={cn(
+                  "group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all",
+                  active
+                    ? "text-primary-foreground shadow-[var(--shadow-glow)]"
+                    : "text-muted-foreground hover:bg-sidebar-accent hover:text-foreground",
+                )}
+                style={active ? { background: "var(--gradient-card)" } : undefined}
+              >
+                <Icon className="h-4 w-4 shrink-0 transition-transform group-hover:scale-110" />
+                <span className="truncate">{it.label}</span>
+                {active && (
+                  <motion.span layoutId="active-dot" className="ml-auto h-1.5 w-1.5 rounded-full bg-white" />
+                )}
+              </Link>
+            </motion.div>
           );
         })}
       </div>
-      <div className="rounded-2xl p-4 text-xs" style={{ background: "var(--gradient-soft)" }}>
-        <p className="font-semibold text-foreground">Safety reminder</p>
-        <p className="mt-1 text-muted-foreground">MindMate does not provide diagnosis. For crisis, contact emergency services.</p>
-      </div>
+      <motion.div whileHover={{ scale: 1.02 }} className="rounded-2xl p-4 text-xs" style={{ background: "var(--gradient-soft)" }}>
+        <div className="flex items-center gap-3">
+          <Mindy size={48} variant="meditate" />
+          <div>
+            <p className="font-semibold text-foreground">Safety reminder</p>
+            <p className="mt-0.5 text-muted-foreground">MindMate doesn't diagnose. For crisis, contact emergency services.</p>
+          </div>
+        </div>
+      </motion.div>
     </nav>
   );
 
