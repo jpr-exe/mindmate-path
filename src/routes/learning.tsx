@@ -1,12 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { AppShell } from "@/components/mindmate/AppShell";
 import { GlassCard } from "@/components/mindmate/GlassCard";
 import { ParticleField } from "@/components/mindmate/ParticleField";
+import { VideoPlayer } from "@/components/mindmate/VideoPlayer";
+import { MindyIcon } from "@/components/mindmate/MindyIcon";
 import { Button } from "@/components/ui/button";
-import { learningModules } from "@/lib/mindmate-data";
-import { Play, Clock, BookOpen, Headphones, Video, Sparkles, ChevronRight, CheckCircle2, Trophy } from "lucide-react";
+import { learningModules, moduleMascot } from "@/lib/mindmate-data";
+import { Play, Clock, BookOpen, Headphones, Video, Sparkles, ChevronRight, CheckCircle2, Trophy, ListVideo } from "lucide-react";
 import { toast } from "sonner";
 import { useCompletedModules, useUnlockedBadges, BADGES, useCheckIns, useQuizAttempts } from "@/lib/mindmate-store";
 
@@ -23,7 +25,6 @@ function Learning() {
   const [unlocked, setUnlocked] = useUnlockedBadges();
   const [checkins] = useCheckIns();
   const [quizzes] = useQuizAttempts();
-  const videoRef = useRef<HTMLVideoElement>(null);
   const active = learningModules.find((m) => m.id === activeId)!;
 
   const markComplete = () => {
@@ -52,7 +53,15 @@ function Learning() {
 
   const selectModule = (id: number) => {
     setActiveId(id);
-    setTimeout(() => videoRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
+  const playNext = () => {
+    const idx = learningModules.findIndex((m) => m.id === activeId);
+    const next = learningModules[(idx + 1) % learningModules.length];
+    selectModule(next.id);
   };
 
   return (
@@ -60,7 +69,7 @@ function Learning() {
       {/* Featured player */}
       <GlassCard className="relative mb-6 overflow-hidden">
         <ParticleField count={18} />
-        <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+        <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
           <AnimatePresence mode="wait">
             <motion.div
               key={active.id}
@@ -68,23 +77,21 @@ function Learning() {
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.98 }}
               transition={{ duration: 0.35 }}
-              className="relative aspect-video overflow-hidden rounded-2xl shadow-[var(--shadow-glow)] ring-1 ring-border/50"
             >
-              <video
-                ref={videoRef}
-                key={active.videoUrl}
-                src={active.videoUrl}
-                poster={active.poster}
-                controls
-                playsInline
-                preload="metadata"
-                className="h-full w-full bg-black object-cover"
+              <VideoPlayer
+                source={{ videoUrl: active.videoUrl, poster: active.poster, youtubeId: active.youtubeId, title: active.title }}
+                onEnded={playNext}
               />
             </motion.div>
           </AnimatePresence>
           <div className="relative">
-            <div className="text-xs uppercase tracking-wider text-primary">Now Playing · {active.type}</div>
-            <h3 className="mt-1 text-2xl font-bold">{active.title}</h3>
+            <div className="flex items-start gap-3">
+              <MindyIcon variant={moduleMascot[active.id] ?? "default"} size={48} />
+              <div className="min-w-0">
+                <div className="text-xs uppercase tracking-wider text-primary">Now Playing · {active.type}</div>
+                <h3 className="mt-1 text-2xl font-bold leading-tight">{active.title}</h3>
+              </div>
+            </div>
             <p className="mt-2 text-sm text-muted-foreground">{active.summary}</p>
 
             <div className="mt-5 rounded-2xl border border-border/60 bg-secondary/40 p-4">
@@ -119,6 +126,41 @@ function Learning() {
         </div>
       </GlassCard>
 
+      {/* Playlist strip */}
+      <GlassCard className="mb-6">
+        <div className="mb-3 flex items-center gap-2 text-sm font-semibold">
+          <ListVideo className="h-4 w-4 text-primary" />
+          Module Playlist
+          <span className="ml-auto text-xs font-normal text-muted-foreground">{completed.length}/{learningModules.length} completed</span>
+        </div>
+        <div className="flex gap-3 overflow-x-auto pb-2">
+          {learningModules.map((m, i) => {
+            const isActive = m.id === activeId;
+            const isDone = completed.includes(m.id);
+            return (
+              <motion.button
+                key={m.id}
+                whileHover={{ y: -3 }}
+                whileTap={{ scale: 0.96 }}
+                onClick={() => selectModule(m.id)}
+                className={`group relative flex w-44 shrink-0 flex-col gap-2 rounded-xl border p-2 text-left transition ${isActive ? "border-primary/60 bg-primary/5 ring-2 ring-primary/40" : "border-border/60 hover:border-primary/40"}`}
+              >
+                <div className="relative aspect-video overflow-hidden rounded-lg">
+                  <img src={m.poster} alt={m.title} loading="lazy" className="h-full w-full object-cover transition group-hover:scale-110" />
+                  <div className="absolute inset-0 grid place-items-center bg-black/30 opacity-0 transition group-hover:opacity-100">
+                    <Play className="h-6 w-6 fill-white text-white" />
+                  </div>
+                  <span className="absolute left-1.5 top-1.5 rounded-full bg-black/60 px-1.5 py-0.5 text-[10px] font-semibold text-white">{String(i + 1).padStart(2, "0")}</span>
+                  {isDone && <CheckCircle2 className="absolute right-1.5 top-1.5 h-4 w-4 text-emerald-400 drop-shadow" />}
+                </div>
+                <div className="line-clamp-2 text-xs font-medium leading-snug">{m.title}</div>
+                <div className="text-[10px] text-muted-foreground">{m.duration}</div>
+              </motion.button>
+            );
+          })}
+        </div>
+      </GlassCard>
+
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         {learningModules.map((m, i) => {
           const Icon = iconFor(m.type);
@@ -143,6 +185,9 @@ function Learning() {
                   <Play className="ml-0.5 h-5 w-5 text-foreground" />
                 </div>
                 <Icon className="absolute right-2 top-2 h-4 w-4 text-white/90" />
+                <div className="absolute bottom-2 right-2">
+                  <MindyIcon variant={moduleMascot[m.id] ?? "default"} size={36} bounce={false} />
+                </div>
                 {isDone && (
                   <span className="absolute left-2 top-2 flex items-center gap-1 rounded-full bg-emerald-500/90 px-2 py-0.5 text-[10px] font-semibold text-white">
                     <CheckCircle2 className="h-3 w-3" /> Done
