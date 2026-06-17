@@ -11,6 +11,7 @@ import { Mindy } from "@/components/mindmate/Mindy";
 import { ThemeToggle } from "@/components/mindmate/ThemeToggle";
 import { GlassCard } from "@/components/mindmate/GlassCard";
 import { RingProgress } from "@/components/mindmate/RingProgress";
+import { ParticleField } from "@/components/mindmate/ParticleField";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/")({
@@ -67,6 +68,7 @@ function Hero() {
   return (
     <section className="relative overflow-hidden">
       <div className="absolute inset-0 grid-pattern opacity-40" />
+      <ParticleField count={36} />
       <div className="absolute -left-32 top-20 h-72 w-72 rounded-full blur-3xl animate-float" style={{ background: "var(--gradient-lavender)", opacity: 0.4 }} />
       <div className="absolute -right-32 top-40 h-96 w-96 rounded-full blur-3xl animate-float" style={{ background: "var(--gradient-mint)", opacity: 0.3, animationDelay: "2s" }} />
 
@@ -98,6 +100,9 @@ function Hero() {
         </motion.div>
 
         <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.7, delay: 0.2 }} className="relative">
+          <div className="absolute -top-6 right-2 z-20 hidden lg:block">
+            <Mindy size={140} variant="wave" />
+          </div>
           <DashboardPreview />
           {/* floating icons */}
           {[
