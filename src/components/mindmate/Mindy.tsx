@@ -3,9 +3,15 @@ import { Sparkles } from "lucide-react";
 import mascot from "@/assets/mindy-mascot.png";
 import meditate from "@/assets/mindy-meditate.png";
 import wave from "@/assets/mindy-wave.png";
+import think from "@/assets/mindy-think.png";
+import cheer from "@/assets/mindy-cheer.png";
+import focus from "@/assets/mindy-focus.png";
+import sleep from "@/assets/mindy-sleep.png";
 
-const variants = { default: mascot, meditate, wave } as const;
+const variants = { default: mascot, meditate, wave, think, cheer, focus, sleep } as const;
 export type MindyVariant = keyof typeof variants;
+export const MINDY_VARIANTS = Object.keys(variants) as MindyVariant[];
+export const mindySrc = (v: MindyVariant) => variants[v];
 
 export function Mindy({ size = 160, variant = "default", interactive = true }: { size?: number; variant?: MindyVariant; interactive?: boolean }) {
   const src = variants[variant];
