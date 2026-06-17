@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Send, ShieldAlert } from "lucide-react";
 
-export const Route = createFileRoute("/companion")({
+export const Route = createFileRoute("/_authenticated/companion")({
   head: () => ({ meta: [{ title: "AI Companion — MindMate Academy" }] }),
   component: Companion,
 });

@@ -12,7 +12,7 @@ import { Play, Clock, BookOpen, Headphones, Video, Sparkles, ChevronRight, Check
 import { toast } from "sonner";
 import { useCompletedModules, useUnlockedBadges, BADGES, useCheckIns, useQuizAttempts } from "@/lib/mindmate-store";
 
-export const Route = createFileRoute("/learning")({
+export const Route = createFileRoute("/_authenticated/learning")({
   head: () => ({ meta: [{ title: "Micro Learning — MindMate Academy" }] }),
   component: Learning,
 });

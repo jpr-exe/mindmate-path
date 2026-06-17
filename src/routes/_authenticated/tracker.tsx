@@ -7,7 +7,7 @@ import { ResponsiveContainer, LineChart, Line, BarChart, Bar, AreaChart, Area, X
 import { cn } from "@/lib/utils";
 import { useCheckIns } from "@/lib/mindmate-store";
 
-export const Route = createFileRoute("/tracker")({
+export const Route = createFileRoute("/_authenticated/tracker")({
   head: () => ({ meta: [{ title: "Mood Tracker — MindMate Academy" }] }),
   component: Tracker,
 });

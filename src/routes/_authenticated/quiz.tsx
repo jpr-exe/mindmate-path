@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 import { useQuizAttempts, useCheckIns, useCompletedModules, useUnlockedBadges, BADGES } from "@/lib/mindmate-store";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/quiz")({
+export const Route = createFileRoute("/_authenticated/quiz")({
   head: () => ({ meta: [{ title: "Scenario Quiz — MindMate Academy" }] }),
   component: Quiz,
 });

@@ -19,7 +19,7 @@ import {
   BADGES,
 } from "@/lib/mindmate-store";
 
-export const Route = createFileRoute("/check-in")({
+export const Route = createFileRoute("/_authenticated/check-in")({
   head: () => ({ meta: [{ title: "Daily Check-In — MindMate Academy" }] }),
   component: CheckIn,
 });

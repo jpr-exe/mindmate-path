@@ -10,7 +10,7 @@ import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianG
 import { Battery, BookOpen, Clock, Trophy, Zap, Moon, NotebookPen, MessageCircleHeart, ArrowRight } from "lucide-react";
 import { useCheckIns, useCompletedModules, useQuizAttempts, bandFromScore, totalXp } from "@/lib/mindmate-store";
 
-export const Route = createFileRoute("/dashboard")({
+export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [{ title: "Dashboard — MindMate Academy" }] }),
   component: Dashboard,
 });

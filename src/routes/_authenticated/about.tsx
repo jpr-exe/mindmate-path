@@ -3,7 +3,7 @@ import { AppShell } from "@/components/mindmate/AppShell";
 import { GlassCard } from "@/components/mindmate/GlassCard";
 import { Book, Video, Sparkles, Music, BarChart3, BadgeCheck, Trophy, MessageCircleHeart } from "lucide-react";
 
-export const Route = createFileRoute("/about")({
+export const Route = createFileRoute("/_authenticated/about")({
   head: () => ({ meta: [{ title: "Academic Context — MindMate Academy" }] }),
   component: About,
 });

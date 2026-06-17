@@ -1,5 +1,7 @@
-import { Bell } from "lucide-react";
-import { useRouterState } from "@tanstack/react-router";
+import { Bell, LogOut } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useNavigate, useRouterState } from "@tanstack/react-router";
+import { supabase } from "@/integrations/supabase/client";
 import { ThemeToggle } from "./ThemeToggle";
 import { MindyIcon } from "./MindyIcon";
 import { routeMascot } from "@/lib/mindmate-data";
@@ -9,6 +11,27 @@ export function Topbar({ title, subtitle, mascot }: { title: string; subtitle?: 
   const date = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const variant: MindyVariant = mascot ?? routeMascot[pathname] ?? "default";
+  const navigate = useNavigate();
+  const [user, setUser] = useState<{ name: string; avatar?: string; initial: string } | null>(null);
+
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => {
+      const u = data.user;
+      if (!u) return;
+      const name = (u.user_metadata?.full_name as string) || (u.user_metadata?.name as string) || u.email || "Friend";
+      setUser({
+        name,
+        avatar: (u.user_metadata?.avatar_url as string) || (u.user_metadata?.picture as string),
+        initial: name.charAt(0).toUpperCase(),
+      });
+    });
+  }, []);
+
+  async function handleSignOut() {
+    await supabase.auth.signOut();
+    navigate({ to: "/auth" });
+  }
+
   return (
     <header className="sticky top-0 z-30 border-b border-border/50 glass">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 lg:px-8">
@@ -25,7 +48,18 @@ export function Topbar({ title, subtitle, mascot }: { title: string; subtitle?: 
           <span className="hidden text-xs text-muted-foreground md:inline">{date}</span>
           <ThemeToggle />
           <button className="grid h-9 w-9 place-items-center rounded-full border border-border/60 hover:bg-accent/40"><Bell className="h-4 w-4" /></button>
-          <div className="grid h-9 w-9 place-items-center rounded-full text-sm font-bold text-white shadow-md" style={{ background: "var(--gradient-lavender)" }}>S</div>
+          {user?.avatar ? (
+            <img src={user.avatar} alt={user.name} title={user.name} className="h-9 w-9 rounded-full border border-border/60 object-cover shadow-md" referrerPolicy="no-referrer" />
+          ) : (
+            <div className="grid h-9 w-9 place-items-center rounded-full text-sm font-bold text-white shadow-md" title={user?.name ?? "Guest"} style={{ background: "var(--gradient-lavender)" }}>{user?.initial ?? "S"}</div>
+          )}
+          <button
+            onClick={handleSignOut}
+            title="Sign out"
+            className="grid h-9 w-9 place-items-center rounded-full border border-border/60 hover:bg-accent/40"
+          >
+            <LogOut className="h-4 w-4" />
+          </button>
         </div>
       </div>
     </header>
