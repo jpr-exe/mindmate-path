@@ -7,6 +7,8 @@ import {
 import { useState } from "react";
 import { Logo } from "./Logo";
 import { Mindy } from "./Mindy";
+import { MindyIcon } from "./MindyIcon";
+import { routeMascot } from "@/lib/mindmate-data";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
@@ -33,6 +35,7 @@ export function Sidebar() {
         {items.map((it) => {
           const active = pathname === it.to;
           const Icon = it.icon;
+          const mascotVariant = routeMascot[it.to] ?? "default";
           return (
             <motion.div key={it.to} whileHover={{ x: 3 }} whileTap={{ scale: 0.97 }}>
               <Link
@@ -46,7 +49,11 @@ export function Sidebar() {
                 )}
                 style={active ? { background: "var(--gradient-card)" } : undefined}
               >
-                <Icon className="h-4 w-4 shrink-0 transition-transform group-hover:scale-110" />
+                {active ? (
+                  <MindyIcon variant={mascotVariant} size={22} bounce={false} className="shrink-0 drop-shadow-none" />
+                ) : (
+                  <Icon className="h-4 w-4 shrink-0 transition-transform group-hover:scale-110" />
+                )}
                 <span className="truncate">{it.label}</span>
                 {active && (
                   <motion.span layoutId="active-dot" className="ml-auto h-1.5 w-1.5 rounded-full bg-white" />

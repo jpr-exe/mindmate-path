@@ -226,3 +226,29 @@ export const navItems = [
   { to: "/help", label: "Help Referral", icon: "LifeBuoy" },
   { to: "/about", label: "Academic Context", icon: "GraduationCap" },
 ] as const;
+
+import type { MindyVariant } from "@/components/mindmate/Mindy";
+
+/** Route → Mindy sprite mapping for headers and sidebar nav. */
+export const routeMascot: Record<string, MindyVariant> = {
+  "/": "wave",
+  "/dashboard": "default",
+  "/check-in": "think",
+  "/companion": "wave",
+  "/learning": "focus",
+  "/quiz": "think",
+  "/tracker": "meditate",
+  "/achievements": "cheer",
+  "/help": "meditate",
+  "/about": "focus",
+};
+
+/** Per-module mascot mood, used inside cards/headers. */
+export const moduleMascot: Record<number, MindyVariant> = {
+  1: "think",
+  2: "default",
+  3: "focus",
+  4: "cheer",
+  5: "meditate",
+  6: "wave",
+};
