@@ -1,13 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { AppShell } from "@/components/mindmate/AppShell";
 import { GlassCard } from "@/components/mindmate/GlassCard";
 import { ParticleField } from "@/components/mindmate/ParticleField";
 import { Button } from "@/components/ui/button";
 import { learningModules } from "@/lib/mindmate-data";
-import { Play, Clock, BookOpen, Headphones, Video, Sparkles, ChevronRight, CheckCircle2 } from "lucide-react";
+import { Play, Clock, BookOpen, Headphones, Video, Sparkles, ChevronRight, CheckCircle2, Trophy } from "lucide-react";
 import { toast } from "sonner";
+import { useCompletedModules, useUnlockedBadges, BADGES, useCheckIns, useQuizAttempts } from "@/lib/mindmate-store";
 
 export const Route = createFileRoute("/learning")({
   head: () => ({ meta: [{ title: "Micro Learning — MindMate Academy" }] }),
@@ -18,13 +19,40 @@ const iconFor = (t: string) => t.includes("Audio") ? Headphones : t.includes("Vi
 
 function Learning() {
   const [activeId, setActiveId] = useState(learningModules[0].id);
-  const [completed, setCompleted] = useState<number[]>([]);
+  const [completed, setCompleted] = useCompletedModules();
+  const [unlocked, setUnlocked] = useUnlockedBadges();
+  const [checkins] = useCheckIns();
+  const [quizzes] = useQuizAttempts();
+  const videoRef = useRef<HTMLVideoElement>(null);
   const active = learningModules.find((m) => m.id === activeId)!;
 
   const markComplete = () => {
     if (completed.includes(active.id)) return;
-    setCompleted((c) => [...c, active.id]);
-    toast.success(`Module complete · 🏅 ${active.badge} unlocked`, { description: "+60 XP added to your wellness journey." });
+    const nextCompleted = [...completed, active.id];
+    setCompleted(nextCompleted);
+    toast.success(`Module complete · +60 XP`, {
+      description: `🏅 ${active.badge} — keep building your awareness.`,
+    });
+    // Check badge unlocks
+    const stats = { checkins, completedModules: nextCompleted, quizzes };
+    BADGES.forEach((b) => {
+      if (!unlocked.includes(b.id) && b.check(stats) >= 1) {
+        setUnlocked((u) => [...u, b.id]);
+        setTimeout(
+          () =>
+            toast(`🏆 Badge unlocked: ${b.name}`, {
+              description: b.desc,
+              className: "border-amber-400/50",
+            }),
+          400,
+        );
+      }
+    });
+  };
+
+  const selectModule = (id: number) => {
+    setActiveId(id);
+    setTimeout(() => videoRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
   };
 
   return (
@@ -42,14 +70,15 @@ function Learning() {
               transition={{ duration: 0.35 }}
               className="relative aspect-video overflow-hidden rounded-2xl shadow-[var(--shadow-glow)] ring-1 ring-border/50"
             >
-              <iframe
-                key={active.youtubeId}
-                src={`https://www.youtube.com/embed/${active.youtubeId}?rel=0&modestbranding=1`}
-                title={active.title}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-                className="h-full w-full"
-                loading="lazy"
+              <video
+                ref={videoRef}
+                key={active.videoUrl}
+                src={active.videoUrl}
+                poster={active.poster}
+                controls
+                playsInline
+                preload="metadata"
+                className="h-full w-full bg-black object-cover"
               />
             </motion.div>
           </AnimatePresence>
@@ -97,12 +126,14 @@ function Learning() {
           const isDone = completed.includes(m.id);
           return (
             <GlassCard key={m.id} delay={i * 0.06} className={isActive ? "ring-2 ring-primary/60" : ""}>
-              <button
-                onClick={() => setActiveId(m.id)}
+              <motion.button
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.97 }}
+                onClick={() => selectModule(m.id)}
                 className={`group relative mb-4 grid aspect-video w-full place-items-center overflow-hidden rounded-2xl bg-gradient-to-br ${m.color} transition`}
               >
                 <img
-                  src={`https://i.ytimg.com/vi/${m.youtubeId}/hqdefault.jpg`}
+                  src={m.poster}
                   alt={m.title}
                   loading="lazy"
                   className="absolute inset-0 h-full w-full object-cover opacity-80 transition group-hover:opacity-100 group-hover:scale-105"
@@ -117,7 +148,7 @@ function Learning() {
                     <CheckCircle2 className="h-3 w-3" /> Done
                   </span>
                 )}
-              </button>
+              </motion.button>
               <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
                 <Clock className="h-3 w-3" /> {m.duration} · {m.type}
               </div>
@@ -130,13 +161,17 @@ function Learning() {
               </div>
               <div className="mt-4 flex items-center justify-between">
                 <span className="rounded-full bg-secondary px-2.5 py-1 text-[10px] font-medium">🏅 {m.badge}</span>
-                <Button size="sm" variant="ghost" className="rounded-full" onClick={() => setActiveId(m.id)}>
+                <Button size="sm" variant="ghost" className="rounded-full" onClick={() => selectModule(m.id)}>
                   {isActive ? "Watching" : "Watch"} <ChevronRight className="ml-1 h-4 w-4" />
                 </Button>
               </div>
             </GlassCard>
           );
         })}
+      </div>
+      <div className="mt-6 flex items-center gap-2 rounded-2xl border border-border/60 bg-secondary/30 p-4 text-xs text-muted-foreground">
+        <Trophy className="h-4 w-4 text-amber-500" />
+        Completing a module saves your progress locally and unlocks achievements automatically.
       </div>
     </AppShell>
   );
