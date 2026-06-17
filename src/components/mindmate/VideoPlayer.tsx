@@ -126,7 +126,11 @@ export function VideoPlayer({ source, onEnded }: { source: VideoSource; onEnded?
         onLoadedMetadata={(e) => { setDuration(e.currentTarget.duration); setLoading(false); }}
         onCanPlay={() => setLoading(false)}
         onEnded={() => { setPlaying(false); onEnded?.(); }}
-        onError={() => { setLoading(false); setErrored(true); }}
+        onError={() => {
+          setLoading(false);
+          if (source.youtubeId) setUseYouTube(true);
+          else setErrored(true);
+        }}
         className="h-full w-full cursor-pointer bg-foreground object-cover"
       />
 
@@ -165,7 +169,7 @@ export function VideoPlayer({ source, onEnded }: { source: VideoSource; onEnded?
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
               {source.youtubeId && (
                 <Button size="sm" onClick={() => { setErrored(false); setUseYouTube(true); }} className="rounded-full">
-                  <Youtube className="mr-1.5 h-4 w-4" /> Watch on YouTube
+                  <Youtube className="mr-1.5 h-4 w-4" /> Play embedded YouTube
                 </Button>
               )}
               <Button size="sm" variant="secondary" onClick={() => { setErrored(false); videoRef.current?.load(); }}>
