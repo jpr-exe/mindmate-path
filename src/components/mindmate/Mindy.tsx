@@ -7,10 +7,15 @@ import wave from "@/assets/mindy-wave.png";
 const variants = { default: mascot, meditate, wave } as const;
 export type MindyVariant = keyof typeof variants;
 
-export function Mindy({ size = 160, variant = "default" }: { size?: number; variant?: MindyVariant }) {
+export function Mindy({ size = 160, variant = "default", interactive = true }: { size?: number; variant?: MindyVariant; interactive?: boolean }) {
   const src = variants[variant];
   return (
-    <div className="relative grid place-items-center" style={{ width: size, height: size }}>
+    <motion.div
+      className="relative grid place-items-center"
+      style={{ width: size, height: size }}
+      whileHover={interactive ? { scale: 1.05 } : undefined}
+      whileTap={interactive ? { scale: 0.95, rotate: -5 } : undefined}
+    >
       <motion.div
         className="absolute inset-2 rounded-full blur-3xl opacity-60"
         style={{ background: "var(--gradient-card)" }}
@@ -31,6 +36,6 @@ export function Mindy({ size = 160, variant = "default" }: { size?: number; vari
       />
       <Sparkles className="absolute right-1 top-2 z-20 h-5 w-5 text-[color:var(--brand-yellow)] animate-pulse-glow" />
       <Sparkles className="absolute bottom-3 left-1 z-20 h-4 w-4 text-[color:var(--brand-cyan)] animate-pulse-glow" />
-    </div>
+    </motion.div>
   );
 }
