@@ -13,8 +13,8 @@ export function Topbar({ title, subtitle, mascot }: { title: string; subtitle?: 
     <header className="sticky top-0 z-30 border-b border-border/50 glass">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 lg:px-8">
         <div className="flex min-w-0 items-center gap-3 pl-12 lg:pl-0">
-          <div className="hidden shrink-0 sm:block">
-            <MindyIcon variant={variant} size={44} />
+          <div className="shrink-0">
+            <MindyIcon variant={variant} hoverVariant="cheer" tapVariant="wave" size={44} />
           </div>
           <div className="min-w-0">
             <h1 className="truncate text-lg font-bold tracking-tight sm:text-xl">{title}</h1>
