@@ -49,11 +49,14 @@ export function Sidebar() {
                 )}
                 style={active ? { background: "var(--gradient-card)" } : undefined}
               >
-                {active ? (
-                  <MindyIcon variant={mascotVariant} size={22} bounce={false} className="shrink-0 drop-shadow-none" />
-                ) : (
-                  <Icon className="h-4 w-4 shrink-0 transition-transform group-hover:scale-110" />
-                )}
+                <span className="relative grid h-5 w-5 shrink-0 place-items-center">
+                  <motion.span animate={{ opacity: active ? 0 : 1, scale: active ? 0.6 : 1 }} transition={{ duration: 0.2 }}>
+                    <Icon className="h-4 w-4 transition-transform group-hover:scale-110" />
+                  </motion.span>
+                  <motion.span animate={{ opacity: active ? 1 : 0, scale: active ? 1 : 0.6 }} transition={{ duration: 0.24 }} className="absolute inset-0 grid place-items-center">
+                    <MindyIcon variant={mascotVariant} hoverVariant="cheer" tapVariant="focus" size={24} bounce={false} className="drop-shadow-none" />
+                  </motion.span>
+                </span>
                 <span className="truncate">{it.label}</span>
                 {active && (
                   <motion.span layoutId="active-dot" className="ml-auto h-1.5 w-1.5 rounded-full bg-white" />
