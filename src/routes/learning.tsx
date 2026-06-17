@@ -133,7 +133,7 @@ function Learning() {
           Module Playlist
           <span className="ml-auto text-xs font-normal text-muted-foreground">{completed.length}/{learningModules.length} completed</span>
         </div>
-        <div className="flex gap-3 overflow-x-auto pb-2">
+        <div className="grid grid-flow-col auto-cols-[minmax(9.5rem,42vw)] gap-3 overflow-x-auto pb-2 sm:auto-cols-[11rem]">
           {learningModules.map((m, i) => {
             const isActive = m.id === activeId;
             const isDone = completed.includes(m.id);
@@ -143,14 +143,14 @@ function Learning() {
                 whileHover={{ y: -3 }}
                 whileTap={{ scale: 0.96 }}
                 onClick={() => selectModule(m.id)}
-                className={`group relative flex w-44 shrink-0 flex-col gap-2 rounded-xl border p-2 text-left transition ${isActive ? "border-primary/60 bg-primary/5 ring-2 ring-primary/40" : "border-border/60 hover:border-primary/40"}`}
+                className={`group relative flex min-h-36 flex-col gap-2 overflow-hidden rounded-xl border p-2 text-left transition ${isActive ? "border-primary/60 bg-primary/5 ring-2 ring-primary/40" : "border-border/60 hover:border-primary/40"}`}
               >
                 <div className="relative aspect-video overflow-hidden rounded-lg">
                   <img src={m.poster} alt={m.title} loading="lazy" className="h-full w-full object-cover transition group-hover:scale-110" />
-                  <div className="absolute inset-0 grid place-items-center bg-black/30 opacity-0 transition group-hover:opacity-100">
-                    <Play className="h-6 w-6 fill-white text-white" />
+                  <div className="absolute inset-0 grid place-items-center bg-foreground/30 opacity-0 transition group-hover:opacity-100">
+                    <Play className="h-6 w-6 fill-primary-foreground text-primary-foreground" />
                   </div>
-                  <span className="absolute left-1.5 top-1.5 rounded-full bg-black/60 px-1.5 py-0.5 text-[10px] font-semibold text-white">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="absolute left-1.5 top-1.5 rounded-full bg-foreground/60 px-1.5 py-0.5 text-[10px] font-semibold text-primary-foreground">{String(i + 1).padStart(2, "0")}</span>
                   {isDone && <CheckCircle2 className="absolute right-1.5 top-1.5 h-4 w-4 text-emerald-400 drop-shadow" />}
                 </div>
                 <div className="line-clamp-2 text-xs font-medium leading-snug">{m.title}</div>
@@ -180,7 +180,7 @@ function Learning() {
                   loading="lazy"
                   className="absolute inset-0 h-full w-full object-cover opacity-80 transition group-hover:opacity-100 group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/10" />
+                <div className="absolute inset-0 bg-gradient-to-t from-foreground/60 via-transparent to-foreground/10" />
                 <div className="relative grid h-12 w-12 place-items-center rounded-full bg-white/95 shadow-xl transition group-hover:scale-110">
                   <Play className="ml-0.5 h-5 w-5 text-foreground" />
                 </div>
