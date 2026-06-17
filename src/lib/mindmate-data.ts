@@ -9,7 +9,6 @@ export const weeklyMood = [
 ];
 
 export const learningModules = [
-export const learningModules = [
   {
     id: 1,
     title: "Understanding Academic Burnout",
