@@ -57,17 +57,17 @@ function CheckIn() {
 
         <GlassCard>
           <h3 className="font-semibold">Assignment Load</h3>
-          <ChipRow items={loads} value={[load]} onClick={(v) => setLoad(v)} single />
+          <ChipRow items={loads} value={[load]} onClick={(v: string) => setLoad(v)} />
         </GlassCard>
 
         <GlassCard>
           <h3 className="font-semibold">Focus Condition</h3>
-          <ChipRow items={focus} value={foc} onClick={(v) => toggle(setFoc, v, foc)} />
+          <ChipRow items={focus} value={foc} onClick={(v: string) => toggle(setFoc, v, foc)} />
         </GlassCard>
 
         <GlassCard className="lg:col-span-2">
           <h3 className="font-semibold">Dominant Feeling</h3>
-          <ChipRow items={feelings} value={feel} onClick={(v) => toggle(setFeel, v, feel)} />
+          <ChipRow items={feelings} value={feel} onClick={(v: string) => toggle(setFeel, v, feel)} />
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <Button onClick={() => { setResult(true); toast.success("Check-in saved successfully."); }} size="lg" className="rounded-full text-white shadow-[var(--shadow-glow)]" style={{ background: "var(--gradient-card)" }}>
               <Sparkles className="mr-2 h-4 w-4" /> Generate Reflection
@@ -114,7 +114,7 @@ function SliderRow({ label, value, unit = "", onChange, min, max }: any) {
   );
 }
 
-function ChipRow({ items, value, onClick, single }: any) {
+function ChipRow({ items, value, onClick }: any) {
   return (
     <div className="mt-4 flex flex-wrap gap-2">
       {items.map((it: string) => {
