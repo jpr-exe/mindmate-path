@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Play, Pause, Volume2, VolumeX, Maximize, RotateCcw, Youtube, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 export interface VideoSource {
   videoUrl: string;
@@ -19,6 +20,7 @@ export interface VideoSource {
 export function VideoPlayer({ source, onEnded }: { source: VideoSource; onEnded?: () => void }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [muted, setMuted] = useState(false);
   const [progress, setProgress] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -31,6 +33,7 @@ export function VideoPlayer({ source, onEnded }: { source: VideoSource; onEnded?
     setProgress(0);
     setDuration(0);
     setErrored(false);
+    setLoading(true);
     setUseYouTube(false);
   }, [source.videoUrl, source.youtubeId]);
 
@@ -90,15 +93,16 @@ export function VideoPlayer({ source, onEnded }: { source: VideoSource; onEnded?
       <div className="relative aspect-video overflow-hidden rounded-2xl bg-black shadow-[var(--shadow-glow)] ring-1 ring-border/50">
         <iframe
           key={source.youtubeId}
-          src={`https://www.youtube.com/embed/${source.youtubeId}?rel=0&modestbranding=1&autoplay=1`}
+          src={`https://www.youtube-nocookie.com/embed/${source.youtubeId}?rel=0&modestbranding=1&playsinline=1&autoplay=1`}
           title={source.title}
           className="h-full w-full"
-          allow="accelerated-2d-canvas; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allow="autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
           allowFullScreen
         />
         <button
           onClick={() => setUseYouTube(false)}
-          className="absolute right-3 top-3 rounded-full bg-black/60 px-3 py-1 text-xs font-medium text-white backdrop-blur hover:bg-black/80"
+          className="absolute right-3 top-3 rounded-full px-3 py-1 text-xs font-medium text-primary-foreground backdrop-blur"
+          style={{ background: "color-mix(in oklab, var(--foreground) 70%, transparent)" }}
         >
           Back to HD player
         </button>
@@ -107,7 +111,7 @@ export function VideoPlayer({ source, onEnded }: { source: VideoSource; onEnded?
   }
 
   return (
-    <div className="group relative aspect-video overflow-hidden rounded-2xl bg-black shadow-[var(--shadow-glow)] ring-1 ring-border/50">
+    <div className="group relative aspect-video overflow-hidden rounded-2xl bg-foreground shadow-[var(--shadow-glow)] ring-1 ring-border/50">
       <video
         ref={videoRef}
         key={source.videoUrl}
@@ -119,11 +123,18 @@ export function VideoPlayer({ source, onEnded }: { source: VideoSource; onEnded?
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
         onTimeUpdate={(e) => setProgress(e.currentTarget.currentTime)}
-        onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
+        onLoadedMetadata={(e) => { setDuration(e.currentTarget.duration); setLoading(false); }}
+        onCanPlay={() => setLoading(false)}
         onEnded={() => { setPlaying(false); onEnded?.(); }}
-        onError={() => setErrored(true)}
-        className="h-full w-full cursor-pointer bg-black object-cover"
+        onError={() => { setLoading(false); setErrored(true); }}
+        className="h-full w-full cursor-pointer bg-foreground object-cover"
       />
+
+      {loading && !errored && (
+        <div className="absolute inset-0 z-[1] grid place-items-center bg-secondary/20">
+          <div className="h-10 w-10 animate-spin rounded-full border-2 border-primary/25 border-t-primary" />
+        </div>
+      )}
 
       {/* Center play/pause — always responsive */}
       <AnimatePresence>
@@ -146,14 +157,14 @@ export function VideoPlayer({ source, onEnded }: { source: VideoSource; onEnded?
 
       {/* Error / fallback overlay */}
       {errored && (
-        <div className="absolute inset-0 z-20 grid place-items-center bg-black/85 p-6 text-center text-white">
+        <div className="absolute inset-0 z-20 grid place-items-center p-4 text-center text-primary-foreground sm:p-6" style={{ background: "color-mix(in oklab, var(--foreground) 88%, transparent)" }}>
           <div>
             <AlertTriangle className="mx-auto mb-2 h-8 w-8 text-amber-400" />
             <p className="text-sm font-medium">This video couldn't be loaded.</p>
-            <p className="mt-1 text-xs text-white/70">The HD stream may be blocked or offline.</p>
+            <p className="mt-1 text-xs opacity-70">The HD stream may be blocked or offline.</p>
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
               {source.youtubeId && (
-                <Button size="sm" onClick={() => { setErrored(false); setUseYouTube(true); }} className="bg-red-600 hover:bg-red-500">
+                <Button size="sm" onClick={() => { setErrored(false); setUseYouTube(true); }} className="rounded-full">
                   <Youtube className="mr-1.5 h-4 w-4" /> Watch on YouTube
                 </Button>
               )}
@@ -166,19 +177,19 @@ export function VideoPlayer({ source, onEnded }: { source: VideoSource; onEnded?
       )}
 
       {/* Custom controls bar */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-3 opacity-100 transition-opacity">
-        <div className="pointer-events-auto flex items-center gap-2 text-white">
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 p-2 opacity-100 transition-opacity sm:p-3" style={{ background: "linear-gradient(to top, color-mix(in oklab, var(--foreground) 88%, transparent), color-mix(in oklab, var(--foreground) 35%, transparent), transparent)" }}>
+        <div className="pointer-events-auto flex items-center gap-1.5 text-primary-foreground sm:gap-2">
           <button
             onClick={togglePlay}
             aria-label={playing ? "Pause" : "Play"}
-            className="grid h-9 w-9 place-items-center rounded-full bg-white/15 backdrop-blur transition hover:bg-white/30 active:scale-95"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-card/15 backdrop-blur transition hover:bg-card/30 active:scale-95"
           >
             {playing ? <Pause className="h-4 w-4 fill-current" /> : <Play className="ml-0.5 h-4 w-4 fill-current" />}
           </button>
-          <button onClick={restart} aria-label="Restart" className="grid h-9 w-9 place-items-center rounded-full bg-white/15 backdrop-blur transition hover:bg-white/30 active:scale-95">
+          <button onClick={restart} aria-label="Restart" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-card/15 backdrop-blur transition hover:bg-card/30 active:scale-95">
             <RotateCcw className="h-4 w-4" />
           </button>
-          <span className="ml-1 hidden text-xs tabular-nums text-white/80 sm:inline">
+          <span className="ml-1 hidden text-xs tabular-nums opacity-80 sm:inline">
             {fmt(progress)} / {fmt(duration)}
           </span>
           <input
@@ -189,9 +200,9 @@ export function VideoPlayer({ source, onEnded }: { source: VideoSource; onEnded?
             value={duration ? (progress / duration) * 100 : 0}
             onChange={seek}
             aria-label="Seek"
-            className="mx-1 h-1 flex-1 cursor-pointer appearance-none rounded-full bg-white/25 accent-white [&::-webkit-slider-thumb]:h-3 [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white"
+            className={cn("mx-1 min-w-12 flex-1 cursor-pointer appearance-none rounded-full bg-card/25 accent-primary", "[&::-webkit-slider-thumb]:h-3 [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-primary")}
           />
-          <button onClick={toggleMute} aria-label={muted ? "Unmute" : "Mute"} className="grid h-9 w-9 place-items-center rounded-full bg-white/15 backdrop-blur transition hover:bg-white/30 active:scale-95">
+          <button onClick={toggleMute} aria-label={muted ? "Unmute" : "Mute"} className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-card/15 backdrop-blur transition hover:bg-card/30 active:scale-95">
             {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
           </button>
           {source.youtubeId && (
@@ -199,12 +210,12 @@ export function VideoPlayer({ source, onEnded }: { source: VideoSource; onEnded?
               onClick={() => setUseYouTube(true)}
               aria-label="Watch on YouTube"
               title="Watch on YouTube"
-              className="grid h-9 w-9 place-items-center rounded-full bg-red-600/90 backdrop-blur transition hover:bg-red-500 active:scale-95"
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-destructive/90 backdrop-blur transition hover:bg-destructive active:scale-95"
             >
               <Youtube className="h-4 w-4" />
             </button>
           )}
-          <button onClick={goFullscreen} aria-label="Fullscreen" className="grid h-9 w-9 place-items-center rounded-full bg-white/15 backdrop-blur transition hover:bg-white/30 active:scale-95">
+          <button onClick={goFullscreen} aria-label="Fullscreen" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-card/15 backdrop-blur transition hover:bg-card/30 active:scale-95">
             <Maximize className="h-4 w-4" />
           </button>
         </div>
