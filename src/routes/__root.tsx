@@ -81,10 +81,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "MindMate Academy — AI Multimedia Companion for Students" },
       { name: "description", content: "An AI-powered multimedia companion that helps students recognize academic burnout signals, reflect, learn coping strategies, and access support early." },
       { name: "author", content: "MindMate Academy" },
-      { property: "og:title", content: "MindMate Academy" },
-      { property: "og:description", content: "AI multimedia companion for student academic wellness." },
+      { property: "og:title", content: "MindMate Academy — AI Multimedia Companion for Students" },
+      { property: "og:description", content: "An AI-powered multimedia companion that helps students recognize academic burnout signals, reflect, learn coping strategies, and access support early." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
+      { name: "twitter:title", content: "MindMate Academy — AI Multimedia Companion for Students" },
+      { name: "twitter:description", content: "An AI-powered multimedia companion that helps students recognize academic burnout signals, reflect, learn coping strategies, and access support early." },
+      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/f8812b8f-d396-491e-b24d-f345a3747d06/id-preview-5ecbe32a--9961b8de-60c0-4241-9e11-412a3bc0dbfd.lovable.app-1781680300815.png" },
+      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/f8812b8f-d396-491e-b24d-f345a3747d06/id-preview-5ecbe32a--9961b8de-60c0-4241-9e11-412a3bc0dbfd.lovable.app-1781680300815.png" },
     ],
     links: [
       {
