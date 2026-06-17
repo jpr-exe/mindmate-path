@@ -14,7 +14,7 @@ export function AppShell({ title, subtitle, children }: { title: string; subtitl
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35, ease: "easeOut" }}
-          className="flex-1 p-4 lg:p-8"
+          className="flex-1 p-4 pt-5 lg:p-8"
         >
           {children}
         </motion.main>
