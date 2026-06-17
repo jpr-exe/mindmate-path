@@ -8,6 +8,9 @@ export const weeklyMood = [
   { day: "Sun", mood: 4, sleep: 7, energy: 8, pressure: 3 },
 ];
 
+const VIDEO_BASE =
+  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample";
+
 export const learningModules = [
   {
     id: 1,
@@ -17,6 +20,8 @@ export const learningModules = [
     progress: 80,
     badge: "Awareness Starter",
     color: "from-indigo-500 to-blue-500",
+    videoUrl: `${VIDEO_BASE}/BigBuckBunny.mp4`,
+    poster: `${VIDEO_BASE}/images/BigBuckBunny.jpg`,
     youtubeId: "0BhCcfzy3uw",
     summary: "Recognize the early signals of academic burnout — persistent exhaustion, cynicism, and a shrinking sense of progress.",
     takeaways: ["Burnout is gradual, not sudden", "Rest is part of recovery, not weakness", "Small actions beat ideal plans"],
@@ -29,6 +34,8 @@ export const learningModules = [
     progress: 45,
     badge: "Reflection Builder",
     color: "from-cyan-500 to-teal-500",
+    videoUrl: `${VIDEO_BASE}/ElephantsDream.mp4`,
+    poster: `${VIDEO_BASE}/images/ElephantsDream.jpg`,
     youtubeId: "RcGyVTAoXEU",
     summary: "Learn how the body and mind respond to chronic study stress and how reframing helps you recover.",
     takeaways: ["Stress can be reframed as energy", "Connection buffers pressure", "Name what you feel before you fix it"],
@@ -41,6 +48,8 @@ export const learningModules = [
     progress: 20,
     badge: "Deadline Planner",
     color: "from-violet-500 to-fuchsia-500",
+    videoUrl: `${VIDEO_BASE}/ForBiggerBlazes.mp4`,
+    poster: `${VIDEO_BASE}/images/ForBiggerBlazes.jpg`,
     youtubeId: "iONDebHX9qk",
     summary: "A simple time-management framework that prevents deadlines from piling up into a wall.",
     takeaways: ["Plan the week, not the day", "Protect deep-work blocks", "Buffer 20% for the unexpected"],
@@ -53,6 +62,8 @@ export const learningModules = [
     progress: 60,
     badge: "Task Splitter",
     color: "from-amber-500 to-orange-500",
+    videoUrl: `${VIDEO_BASE}/ForBiggerEscapes.mp4`,
+    poster: `${VIDEO_BASE}/images/ForBiggerEscapes.jpg`,
     youtubeId: "VFW3Ld7JO0w",
     summary: "The Pomodoro method shows how 25-minute sprints unlock momentum when overwhelm freezes you.",
     takeaways: ["Start with the smallest first step", "Use a visible timer", "Celebrate completed cycles"],
@@ -65,6 +76,8 @@ export const learningModules = [
     progress: 100,
     badge: "Calm Beginner",
     color: "from-emerald-500 to-cyan-500",
+    videoUrl: `${VIDEO_BASE}/ForBiggerJoyrides.mp4`,
+    poster: `${VIDEO_BASE}/images/ForBiggerJoyrides.jpg`,
     youtubeId: "inpok4MKVLM",
     summary: "A guided micro-meditation that grounds your nervous system before, during, or after study sessions.",
     takeaways: ["Long exhale calms the body", "Box-breathing sharpens focus", "2 minutes is enough to reset"],
@@ -77,6 +90,8 @@ export const learningModules = [
     progress: 30,
     badge: "Support Seeker",
     color: "from-rose-500 to-pink-500",
+    videoUrl: `${VIDEO_BASE}/Sintel.mp4`,
+    poster: `${VIDEO_BASE}/images/Sintel.jpg`,
     youtubeId: "qzR62JJCMBQ",
     summary: "Andy Puddicombe on the power of taking 10 mindful minutes — and recognizing when to reach out for more support.",
     takeaways: ["Awareness comes before action", "Talk to a trusted person early", "Professional help is a strength, not a last resort"],
@@ -96,7 +111,18 @@ export const badges = [
   { name: "Academic Balance Builder", desc: "Balanced study + rest", unlocked: false, progress: 35 },
 ];
 
-export const quizQuestions = [
+export type Difficulty = "Easy" | "Medium" | "Hard";
+export interface QuizQuestion {
+  scenario: string;
+  options: string[];
+  correct: number;
+  feedback: string;
+  difficulty: Difficulty;
+  topic: string;
+  xp: number;
+}
+
+export const quizQuestions: QuizQuestion[] = [
   {
     scenario:
       "You have three assignments, one exam, and an organization meeting in the same week. You start sleeping late and avoiding all tasks. What is the healthiest first step?",
@@ -108,7 +134,10 @@ export const quizQuestions = [
     ],
     correct: 1,
     feedback:
-      "Good choice. Breaking tasks into smaller steps helps reduce mental overload and makes action more realistic.",
+      "Breaking tasks into smaller steps reduces mental overload. Pair it with a quick priority list so urgency doesn't decide for you.",
+    difficulty: "Easy",
+    topic: "Overwhelm",
+    xp: 50,
   },
   {
     scenario: "You feel guilty every time you rest, even when you are exhausted. What should you do?",
@@ -119,7 +148,10 @@ export const quizQuestions = [
       "Stop talking to everyone",
     ],
     correct: 1,
-    feedback: "Rest is a real recovery tool, not a reward. Your brain needs it to focus and learn.",
+    feedback: "Rest is a recovery tool, not a reward. Your brain consolidates learning during downtime.",
+    difficulty: "Easy",
+    topic: "Self-care",
+    xp: 50,
   },
   {
     scenario:
@@ -131,7 +163,55 @@ export const quizQuestions = [
       "Pretend everything is fine",
     ],
     correct: 1,
-    feedback: "Reaching out early is a strength. Talking to someone safe is a healthy first step.",
+    feedback: "Reaching out early is a strength. Talking to someone safe is a healthy first step toward support.",
+    difficulty: "Medium",
+    topic: "Help-seeking",
+    xp: 80,
+  },
+  {
+    scenario:
+      "You open your laptop, see 6 tabs of unfinished work, and freeze. Your chest tightens. What's a healthy 90-second move?",
+    options: [
+      "Close everything and scroll your phone",
+      "Slow your exhale, close all but one tab, and write the smallest next step",
+      "Force yourself to power through all tabs at once",
+      "Tell yourself you're lazy and try harder",
+    ],
+    correct: 1,
+    feedback: "A longer exhale calms the nervous system; one tab + one tiny step rebuilds momentum without overwhelming you.",
+    difficulty: "Medium",
+    topic: "Focus",
+    xp: 80,
+  },
+  {
+    scenario:
+      "You got a lower grade than expected. Your mind says 'I am not smart enough.' What is the most balanced response?",
+    options: [
+      "Accept the thought as a fact",
+      "Name it as a feeling, then look for what's actually within your control next",
+      "Quit the course",
+      "Avoid checking grades forever",
+    ],
+    correct: 1,
+    feedback: "Feelings aren't facts. Naming a thought separates identity from outcome and opens room for action.",
+    difficulty: "Hard",
+    topic: "Self-talk",
+    xp: 120,
+  },
+  {
+    scenario:
+      "It's 1 AM, you've been studying for 6 hours, and your focus is gone. Tomorrow's exam is at 9 AM. What's the wisest call?",
+    options: [
+      "Pull an all-nighter to cover everything",
+      "Sleep 6+ hours and review key concepts in the morning",
+      "Drink three energy drinks and continue",
+      "Memorize everything in panic mode",
+    ],
+    correct: 1,
+    feedback: "Sleep consolidates memory. A rested brain recalls more than an exhausted one cramming until dawn.",
+    difficulty: "Hard",
+    topic: "Recovery",
+    xp: 120,
   },
 ];
 
