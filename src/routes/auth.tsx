@@ -74,7 +74,7 @@ function AuthPage() {
           >
             <div className="hidden lg:block">
               <div className="relative">
-                <Mindy size={260} mood="wave" />
+                <Mindy size={260} variant="wave" />
               </div>
               <h2 className="mt-6 font-display text-3xl font-bold leading-tight">
                 Your AI companion for academic wellbeing.
@@ -91,7 +91,7 @@ function AuthPage() {
 
             <div className="glass rounded-3xl border border-border/60 p-8 shadow-2xl">
               <div className="mb-6 flex items-center gap-3 lg:hidden">
-                <Mindy size={72} mood="wave" />
+                <Mindy size={72} variant="wave" />
                 <div>
                   <h2 className="font-display text-xl font-bold">Welcome to MindMate</h2>
                   <p className="text-xs text-muted-foreground">Sign in to get started</p>
