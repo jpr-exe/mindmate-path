@@ -6,15 +6,19 @@ import { useMemo } from "react";
  * Use as a decorative background layer.
  */
 export function ParticleField({ count = 28, className = "" }: { count?: number; className?: string }) {
+  const seeded = (n: number) => {
+    const x = Math.sin(n * 999 + count * 37) * 10000;
+    return x - Math.floor(x);
+  };
   const items = useMemo(
     () =>
       Array.from({ length: count }).map((_, i) => ({
         id: i,
-        x: Math.random() * 100,
-        y: Math.random() * 100,
-        size: 2 + Math.random() * 6,
-        delay: Math.random() * 6,
-        duration: 6 + Math.random() * 8,
+        x: seeded(i + 1) * 100,
+        y: seeded(i + 2) * 100,
+        size: 2 + seeded(i + 3) * 6,
+        delay: seeded(i + 4) * 6,
+        duration: 6 + seeded(i + 5) * 8,
         hue: ["var(--brand-cyan)", "var(--brand-lavender)", "var(--brand-mint)", "var(--brand-yellow)"][i % 4],
       })),
     [count],
