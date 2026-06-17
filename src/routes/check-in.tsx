@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
@@ -6,8 +6,18 @@ import { AppShell } from "@/components/mindmate/AppShell";
 import { GlassCard } from "@/components/mindmate/GlassCard";
 import { Slider } from "@/components/ui/slider";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { Sparkles, ArrowRight } from "lucide-react";
+import {
+  useCheckIns,
+  useCompletedModules,
+  useQuizAttempts,
+  useUnlockedBadges,
+  computeStressScore,
+  bandFromScore,
+  BADGES,
+} from "@/lib/mindmate-store";
 
 export const Route = createFileRoute("/check-in")({
   head: () => ({ meta: [{ title: "Daily Check-In — MindMate Academy" }] }),
@@ -15,8 +25,11 @@ export const Route = createFileRoute("/check-in")({
 });
 
 const moods = [
-  { e: "😊", l: "Calm" }, { e: "🙂", l: "Okay" }, { e: "😐", l: "Flat" },
-  { e: "😟", l: "Anxious" }, { e: "😫", l: "Overwhelmed" },
+  { e: "😊", l: "Calm", s: 5 },
+  { e: "🙂", l: "Okay", s: 4 },
+  { e: "😐", l: "Flat", s: 3 },
+  { e: "😟", l: "Anxious", s: 2 },
+  { e: "😫", l: "Overwhelmed", s: 1 },
 ];
 const loads = ["Light", "Normal", "Heavy", "Too much"];
 const focus = ["Focused", "Distracted", "Tired", "Avoiding tasks", "Mentally stuck"];
@@ -30,10 +43,45 @@ function CheckIn() {
   const [load, setLoad] = useState("Heavy");
   const [foc, setFoc] = useState<string[]>(["Distracted"]);
   const [feel, setFeel] = useState<string[]>(["Overthinking"]);
-  const [result, setResult] = useState(false);
+  const [reflection, setReflection] = useState("");
+  const [result, setResult] = useState<null | { score: number; band: ReturnType<typeof bandFromScore> }>(null);
+
+  const [checkins, setCheckins] = useCheckIns();
+  const [completed] = useCompletedModules();
+  const [quizzes] = useQuizAttempts();
+  const [unlocked, setUnlocked] = useUnlockedBadges();
 
   const toggle = (set: any, val: string, list: string[]) =>
     set(list.includes(val) ? list.filter(x => x !== val) : [...list, val]);
+
+  const onSave = () => {
+    const moodScore = moods.find((m) => m.l === mood)?.s ?? 3;
+    const score = computeStressScore({
+      mood, moodScore, sleep: sleep[0], energy: energy[0], pressure: pressure[0],
+      load, focus: foc, feelings: feel, reflection,
+    });
+    const band = bandFromScore(score);
+    const entry = {
+      id: crypto.randomUUID(),
+      date: new Date().toISOString(),
+      mood, moodScore,
+      sleep: sleep[0], energy: energy[0], pressure: pressure[0],
+      load, focus: foc, feelings: feel, reflection,
+      stressScore: score,
+    };
+    const next = [...checkins, entry];
+    setCheckins(next);
+    setResult({ score, band });
+    toast.success("Check-in saved", { description: `Stress signal: ${score}/100 · ${band.label}` });
+
+    const stats = { checkins: next, completedModules: completed, quizzes };
+    BADGES.forEach((b) => {
+      if (!unlocked.includes(b.id) && b.check(stats) >= 1) {
+        setUnlocked((u) => [...u, b.id]);
+        setTimeout(() => toast(`🏆 Badge unlocked: ${b.name}`, { description: b.desc }), 300);
+      }
+    });
+  };
 
   return (
     <AppShell title="Daily Academic Check-In" subtitle="Answer a few quick questions to understand your academic pressure today.">
@@ -68,11 +116,21 @@ function CheckIn() {
         <GlassCard className="lg:col-span-2">
           <h3 className="font-semibold">Dominant Feeling</h3>
           <ChipRow items={feelings} value={feel} onClick={(v: string) => toggle(setFeel, v, feel)} />
-          <div className="mt-6 flex flex-wrap items-center gap-3">
-            <Button onClick={() => { setResult(true); toast.success("Check-in saved successfully."); }} size="lg" className="rounded-full text-white shadow-[var(--shadow-glow)]" style={{ background: "var(--gradient-card)" }}>
-              <Sparkles className="mr-2 h-4 w-4" /> Generate Reflection
-            </Button>
-            <p className="text-xs text-muted-foreground">Takes ~30 seconds.</p>
+          <div className="mt-6">
+            <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Reflection (optional)</label>
+            <Textarea
+              value={reflection}
+              onChange={(e) => setReflection(e.target.value)}
+              placeholder="What triggered this feeling today? What would help?"
+              maxLength={500}
+              className="mt-2 rounded-2xl"
+            />
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <Button onClick={onSave} size="lg" className="rounded-full text-white shadow-[var(--shadow-glow)]" style={{ background: "var(--gradient-card)" }}>
+                <Sparkles className="mr-2 h-4 w-4" /> Save Check-In
+              </Button>
+              <p className="text-xs text-muted-foreground">{checkins.length} saved · stored on this device</p>
+            </div>
           </div>
         </GlassCard>
 
@@ -83,17 +141,20 @@ function CheckIn() {
                 <div className="grid gap-6 md:grid-cols-[1fr_2fr]">
                   <div className="text-center">
                     <div className="text-xs uppercase tracking-wider opacity-80">Academic Stress Score</div>
-                    <div className="mt-1 text-6xl font-bold">68</div>
-                    <div className="text-sm opacity-80">/ 100 · Early Burnout: Moderate</div>
+                    <div className="mt-1 text-6xl font-bold">{result.score}</div>
+                    <div className="text-sm opacity-80">/ 100 · Early Burnout: {result.band.label}</div>
                   </div>
                   <div className="space-y-3 text-sm">
-                    <p><span className="font-semibold">Reflection:</span> You may be carrying more academic pressure than usual today, especially from deadlines and low energy.</p>
-                    <p><span className="font-semibold">Recommended coping:</span> Try a 10-minute task breakdown and a 2-minute breathing guide before starting.</p>
-                    <p><span className="font-semibold">Suggested module:</span> Managing Deadline Pressure</p>
-                    <p><span className="font-semibold">Suggested action:</span> Talk to a trusted friend or campus support if this feeling continues.</p>
-                    <Button asChild className="mt-2 rounded-full bg-white text-foreground hover:bg-white/90">
-                      <a href="/learning">Open Module <ArrowRight className="ml-2 h-4 w-4" /></a>
-                    </Button>
+                    <p><span className="font-semibold">Reflection:</span> {generateReflection(result.score, feel, pressure[0], sleep[0])}</p>
+                    <p><span className="font-semibold">Suggested next step:</span> {suggestNext(result.score)}</p>
+                    <div className="flex flex-wrap gap-2 pt-1">
+                      <Button asChild className="rounded-full bg-white text-foreground hover:bg-white/90">
+                        <Link to="/learning">Open Module <ArrowRight className="ml-2 h-4 w-4" /></Link>
+                      </Button>
+                      <Button asChild variant="outline" className="rounded-full border-white/40 bg-white/10 text-white hover:bg-white/20">
+                        <Link to="/tracker">View Trends</Link>
+                      </Button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -103,6 +164,22 @@ function CheckIn() {
       </div>
     </AppShell>
   );
+}
+
+function generateReflection(score: number, feel: string[], pressure: number, sleep: number) {
+  const bits: string[] = [];
+  if (pressure >= 7) bits.push("deadline pressure is high");
+  if (sleep < 6) bits.push("sleep is below recovery threshold");
+  if (feel.includes("Overthinking")) bits.push("your mind is in loop mode");
+  if (feel.includes("Guilty")) bits.push("guilt is amplifying the load");
+  if (!bits.length) bits.push("you're holding steady today");
+  return `${score >= 60 ? "It looks like" : "Today,"} ${bits.join(", ")}.`;
+}
+function suggestNext(score: number) {
+  if (score >= 80) return "Try the 2-minute breathing reset, then reach out to a trusted person.";
+  if (score >= 60) return "Break one task into a 10-minute first step, then take a real break.";
+  if (score >= 35) return "Pick one micro-learning module and protect a 25-minute deep-work block.";
+  return "Keep your rhythm — a short reflection or learning module will compound this week.";
 }
 
 function SliderRow({ label, value, unit = "", onChange, min, max }: any) {
