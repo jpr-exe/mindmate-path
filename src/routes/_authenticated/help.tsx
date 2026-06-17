@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Phone, Users, Building2, ShieldAlert, Heart } from "lucide-react";
 
-export const Route = createFileRoute("/help")({
+export const Route = createFileRoute("/_authenticated/help")({
   head: () => ({ meta: [{ title: "Help Referral — MindMate Academy" }] }),
   component: Help,
 });

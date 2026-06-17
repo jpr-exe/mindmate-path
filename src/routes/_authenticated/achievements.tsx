@@ -6,7 +6,7 @@ import { motion } from "framer-motion";
 import { BADGES, useCheckIns, useCompletedModules, useQuizAttempts, useUnlockedBadges, totalXp } from "@/lib/mindmate-store";
 import { learningModules } from "@/lib/mindmate-data";
 
-export const Route = createFileRoute("/achievements")({
+export const Route = createFileRoute("/_authenticated/achievements")({
   head: () => ({ meta: [{ title: "Achievements — MindMate Academy" }] }),
   component: Achievements,
 });
