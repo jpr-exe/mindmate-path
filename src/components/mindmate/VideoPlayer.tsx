@@ -124,7 +124,14 @@ export function VideoPlayer({ source, onEnded }: { source: VideoSource; onEnded?
         onLoadedMetadata={(e) => { setDuration(e.currentTarget.duration); setLoading(false); }}
         onCanPlay={() => setLoading(false)}
         onEnded={() => { setPlaying(false); onEnded?.(); }}
-        onError={() => { setLoading(false); setErrored(true); }}
+        onError={() => { 
+          setLoading(false); 
+          if (source.youtubeId) {
+            setUseYouTube(true);
+          } else {
+            setErrored(true); 
+          }
+        }}
         className="h-full w-full cursor-pointer bg-foreground object-cover"
       />
 
@@ -162,12 +169,17 @@ export function VideoPlayer({ source, onEnded }: { source: VideoSource; onEnded?
             <p className="mt-1 text-xs opacity-70">The HD stream may be blocked or offline.</p>
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
               {source.youtubeId && (
-                <Button size="sm" onClick={() => window.open(`https://www.youtube.com/watch?v=${source.youtubeId}`, "_blank", "noopener,noreferrer")} className="rounded-full">
-                  <Youtube className="mr-1.5 h-4 w-4" /> Watch on YouTube
-                </Button>
+                <>
+                  <Button size="sm" onClick={() => { setErrored(false); setUseYouTube(true); }} className="rounded-full bg-red-600 hover:bg-red-700 text-white cursor-pointer">
+                    <Youtube className="mr-1.5 h-4 w-4" /> Play via YouTube Embed
+                  </Button>
+                  <Button size="sm" variant="outline" onClick={() => window.open(`https://www.youtube.com/watch?v=${source.youtubeId}`, "_blank", "noopener,noreferrer")} className="rounded-full border-white/20 text-white hover:bg-white/10 cursor-pointer">
+                    Open in YouTube Tab
+                  </Button>
+                </>
               )}
-              <Button size="sm" variant="secondary" onClick={() => { setErrored(false); videoRef.current?.load(); }}>
-                <RotateCcw className="mr-1.5 h-4 w-4" /> Retry
+              <Button size="sm" variant="secondary" onClick={() => { setErrored(false); videoRef.current?.load(); }} className="cursor-pointer">
+                <RotateCcw className="mr-1.5 h-4 w-4" /> Retry HD
               </Button>
             </div>
           </div>

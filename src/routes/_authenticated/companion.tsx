@@ -7,6 +7,7 @@ import { Mindy } from "@/components/mindmate/Mindy";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Send, ShieldAlert } from "lucide-react";
+import { useSpeech } from "@/hooks/use-speech";
 
 export const Route = createFileRoute("/_authenticated/companion")({
   head: () => ({ meta: [{ title: "AI Companion — MindMate Academy" }] }),
@@ -47,6 +48,42 @@ function Companion() {
   ]);
   const [input, setInput] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
+
+  const { speak } = useSpeech();
+  const [talkBackActive, setTalkBackActive] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return localStorage.getItem("mm.talkback.active") === "true";
+  });
+
+  // Listen to custom event for talkback active state change
+  useEffect(() => {
+    const handleStorageChange = () => {
+      const active = localStorage.getItem("mm.talkback.active") === "true";
+      setTalkBackActive(active);
+    };
+    window.addEventListener("storage", handleStorageChange);
+    window.addEventListener("mm:storage", handleStorageChange);
+    return () => {
+      window.removeEventListener("storage", handleStorageChange);
+      window.removeEventListener("mm:storage", handleStorageChange);
+    };
+  }, []);
+
+  const lastReadIndexRef = useRef(-1);
+
+  // Automatically read bot messages out loud when they appear
+  useEffect(() => {
+    if (!talkBackActive) return;
+
+    const lastMsgIdx = messages.length - 1;
+    if (lastMsgIdx > lastReadIndexRef.current) {
+      const lastMsg = messages[lastMsgIdx];
+      if (lastMsg && lastMsg.role === "mindy") {
+        speak(lastMsg.text);
+      }
+      lastReadIndexRef.current = lastMsgIdx;
+    }
+  }, [messages, talkBackActive, speak]);
 
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages]);
 

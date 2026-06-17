@@ -1,9 +1,14 @@
-import { ReactNode } from "react";
+import { ReactNode, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Sidebar } from "./Sidebar";
 import { Topbar } from "./Topbar";
+import { handlePageLoadSound } from "@/lib/sound";
 
 export function AppShell({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
+  useEffect(() => {
+    handlePageLoadSound();
+  }, [title]);
+
   return (
     <div className="flex min-h-screen w-full bg-background">
       <Sidebar />

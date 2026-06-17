@@ -26,6 +26,13 @@ function AuthPage() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
+    // Check if demo user exists
+    const demoUser = typeof window !== "undefined" ? localStorage.getItem("demo_user") : null;
+    if (demoUser) {
+      navigate({ to: "/dashboard" });
+      return;
+    }
+
     supabase.auth.getUser().then(({ data }) => {
       if (data.user) navigate({ to: "/dashboard" });
     });
@@ -38,20 +45,40 @@ function AuthPage() {
   async function signInGoogle() {
     setLoading(true);
     try {
-      const result = await lovable.auth.signInWithOAuth("google", {
-        redirect_uri: window.location.origin + "/dashboard",
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: window.location.origin + "/dashboard",
+        },
       });
-      if (result.error) {
-        toast.error("Couldn't sign in. Please try again.");
+      if (error) {
+        toast.error("Couldn't sign in with Google. Please try again.");
         setLoading(false);
         return;
       }
-      if (result.redirected) return;
-      navigate({ to: "/dashboard" });
     } catch (e) {
       toast.error("Couldn't sign in. Please try again.");
       setLoading(false);
     }
+  }
+
+  async function signInDemo() {
+    setLoading(true);
+    // Simulate short network delay for realistic experience
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    
+    const mockUser = {
+      id: "demo-student-123",
+      email: "demo.student@mindmate.edu",
+      user_metadata: {
+        full_name: "Demo Student",
+        name: "Demo Student",
+      },
+    };
+    
+    localStorage.setItem("demo_user", JSON.stringify(mockUser));
+    toast.success("Successfully logged in with Demo Mode!");
+    navigate({ to: "/dashboard" });
   }
 
   return (
@@ -106,10 +133,30 @@ function AuthPage() {
                 onClick={signInGoogle}
                 disabled={loading}
                 size="lg"
-                className="mt-6 w-full gap-3 bg-white text-slate-900 hover:bg-white/90"
+                className="mt-6 w-full gap-3 bg-white text-slate-900 hover:bg-white/90 cursor-pointer"
               >
                 <GoogleIcon />
                 {loading ? "Signing in…" : "Continue with Google"}
+              </Button>
+
+              <div className="relative mt-6 flex items-center justify-center">
+                <div className="absolute inset-0 flex items-center">
+                  <span className="w-full border-t border-border/60" />
+                </div>
+                <span className="relative bg-background px-3 text-xs uppercase tracking-wider text-muted-foreground">
+                  or test locally
+                </span>
+              </div>
+
+              <Button
+                onClick={signInDemo}
+                disabled={loading}
+                variant="outline"
+                size="lg"
+                className="mt-4 w-full gap-2 border-primary/45 hover:bg-primary/5 hover:text-primary transition-all duration-300 cursor-pointer"
+              >
+                <Sparkles className="h-4 w-4 text-primary" />
+                Continue in Demo Mode
               </Button>
 
               <div className="mt-6 flex items-start gap-2 rounded-xl border border-border/60 bg-muted/30 p-3 text-xs text-muted-foreground">
